@@ -1,7 +1,7 @@
 
-Flask
-Flask-SQLAlchemy
-Flask-Login
+Django
+gunicorn
+whitenoise
 python-dotenv
 razorpay
 pandas
