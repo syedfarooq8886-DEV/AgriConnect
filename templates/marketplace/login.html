@@ -1,0 +1,13 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Log in | AgriConnect{% endblock %}
+{% block content %}
+<section class="form-card narrow">
+  <p class="eyebrow">WELCOME BACK</p><h1>Log in</h1><p class="muted">Access your AgriConnect account.</p>
+  <form method="post" class="stack-form">{% csrf_token %}{{ form.non_field_errors }}
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+    <input type="hidden" name="next" value="{{ request.GET.next }}">
+    <button class="button full-width" type="submit">Log in</button>
+  </form>
+  <p class="form-foot">New to AgriConnect? <a href="{% url 'register' %}">Create an account</a></p>
+</section>
+{% endblock %}

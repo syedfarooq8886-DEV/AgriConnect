@@ -1,0 +1,52 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Complete payment | AgriConnect{% endblock %}
+{% block head %}<script src="https://checkout.razorpay.com/v1/checkout.js"></script>{% endblock %}
+{% block content %}
+<section class="form-card narrow payment-card">
+  <p class="eyebrow">SECURE CHECKOUT</p><h1>Complete your payment</h1>
+  <p class="muted">Order <strong>{{ order.number }}</strong></p>
+  <div class="payment-amount">₹{{ order.total_amount }} <small>INR</small></div>
+  <p>Pay securely using UPI, debit or credit card, or net banking through Razorpay.</p>
+  <div id="payment-error" class="error" role="alert"></div>
+  <form id="verify-form" class="hidden">{% csrf_token %}</form>
+  <button id="pay-button" class="button full-width" type="button">Pay ₹{{ order.total_amount }}</button>
+  <form method="post" action="{% url 'cancel_order' order.number %}" class="cancel-payment-form">{% csrf_token %}<button class="link-button muted" type="submit">Cancel this order</button></form>
+  <p class="fine-print">AgriConnect verifies the payment signature and captured amount with Razorpay before updating your order.</p>
+</section>
+<script>
+  (function () {
+    const button = document.getElementById("pay-button");
+    const errorBox = document.getElementById("payment-error");
+    const csrf = document.querySelector("#verify-form [name=csrfmiddlewaretoken]").value;
+    button.addEventListener("click", function () {
+      errorBox.textContent = "";
+      const checkout = new Razorpay({
+        key: "{{ key_id|escapejs }}",
+        amount: "{{ order.payment.amount|floatformat:2 }}".replace(".", ""),
+        currency: "INR",
+        name: "AgriConnect",
+        description: "Order {{ order.number|escapejs }}",
+        order_id: "{{ order.payment.gateway_order_id|escapejs }}",
+        handler: async function (response) {
+          button.disabled = true;
+          try {
+            const result = await fetch("{{ verify_url|escapejs }}", {
+              method: "POST",
+              headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+              body: JSON.stringify(response)
+            });
+            const data = await result.json();
+            if (!result.ok) throw new Error(data.error || "Payment verification failed.");
+            window.location.assign(data.redirect);
+          } catch (error) {
+            errorBox.textContent = error.message;
+            button.disabled = false;
+          }
+        },
+        modal: {ondismiss: function () { errorBox.textContent = "Payment was not completed. Your order remains pending."; }}
+      });
+      checkout.open();
+    });
+  })();
+</script>
+{% endblock %}

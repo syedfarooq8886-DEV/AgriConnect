@@ -1,0 +1,35 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Fresh produce marketplace | AgriConnect{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">GROWING TOGETHER</p>
+    <h1>Good food starts<br>with good connections.</h1>
+    <p>Discover fresh crops directly from local farmers. Fair prices, trusted growers, delivered to you.</p>
+    {% if not user.is_authenticated %}<a class="button" href="{% url 'register' %}">Get started</a>{% endif %}
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="farm-row farm-row-one"></div><div class="farm-row farm-row-two"></div><div class="farm-row farm-row-three"></div><div class="leaf">✳</div></div>
+</section>
+<section class="section">
+  <div class="section-heading"><div><p class="eyebrow">THE MARKETPLACE</p><h2>Fresh from our farmers</h2></div><span class="muted">{{ crops|length }} available listing{{ crops|length|pluralize }}</span></div>
+  {% if crops %}
+    <div class="crop-grid">
+      {% for crop in crops %}
+        <article class="card crop-card">
+          <div class="crop-icon" aria-hidden="true">🌱</div>
+          <div class="crop-card-body">
+            <div class="crop-title"><h3>{{ crop.name }}</h3><span class="stock">{{ crop.stock_kg }} kg</span></div>
+            <p class="muted crop-farmer">Grown by {{ crop.farmer.get_full_name|default:crop.farmer.username }}</p>
+            <p class="crop-description">{{ crop.description|default:"Freshly harvested and ready for your table." }}</p>
+            <div class="crop-bottom"><strong class="price">₹{{ crop.price_per_kg }} <small>/ kg</small></strong>
+              {% if user.is_authenticated and user.profile.role == "buyer" %}
+                <form method="post" action="{% url 'add_to_cart' crop.id %}" class="add-form">{% csrf_token %}<input name="quantity" type="number" value="1" min="1" max="{{ crop.stock_kg }}" aria-label="Quantity in kg"><button class="button button-small" type="submit">Add</button></form>
+              {% elif not user.is_authenticated %}<a class="button button-small" href="{% url 'login' %}?next={% url 'home' %}">Sign in to buy</a>{% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}<div class="empty-state"><span>🌿</span><h3>New harvests are on the way</h3><p>There are no crop listings available right now. Please check back soon.</p></div>{% endif %}
+</section>
+{% endblock %}

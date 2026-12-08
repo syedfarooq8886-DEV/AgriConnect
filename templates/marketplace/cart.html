@@ -1,0 +1,20 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Your cart | AgriConnect{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">YOUR MARKET BASKET</p><h1>Shopping cart</h1><p class="muted">Review quantities and availability before checkout.</p></section>
+{% if items %}
+  <div class="layout-two">
+    <div class="card list-card">
+      {% for item in items %}
+        <article class="cart-row">
+          <div class="crop-icon small-icon">🌱</div><div class="cart-info"><h3>{{ item.crop.name }}</h3><p class="muted">From {{ item.crop.farmer.get_full_name|default:item.crop.farmer.username }} · ₹{{ item.crop.price_per_kg }}/kg · {{ item.crop.stock_kg }} kg available</p></div>
+          <form method="post" action="{% url 'update_cart_item' item.id %}" class="quantity-form">{% csrf_token %}<label class="sr-only" for="qty-{{ item.id }}">Quantity in kilograms</label><input id="qty-{{ item.id }}" name="quantity_kg" type="number" min="0" max="{{ item.crop.stock_kg }}" value="{{ item.quantity_kg }}"><button class="button button-small button-light" type="submit">Update</button></form>
+          <strong>₹{{ item.subtotal }}</strong>
+          <form method="post" action="{% url 'remove_cart_item' item.id %}">{% csrf_token %}<button class="remove-button" type="submit" aria-label="Remove {{ item.crop.name }}">Remove</button></form>
+        </article>
+      {% endfor %}
+    </div>
+    <aside class="card summary-card"><h2>Order summary</h2><div class="summary-line"><span>Subtotal</span><strong>₹{{ subtotal }}</strong></div><div class="summary-line"><span>Delivery</span><span class="muted">Calculated at checkout</span></div><div class="summary-total"><span>Total</span><strong>₹{{ subtotal }}</strong></div><a class="button full-width" href="{% url 'checkout' %}">Continue to checkout</a><p class="fine-print">Secure payment powered by Razorpay.</p></aside>
+  </div>
+{% else %}<div class="empty-state"><span>🧺</span><h2>Your cart is waiting for something fresh</h2><p>Browse the marketplace and add your favourite crops.</p><a class="button" href="{% url 'home' %}">Explore crops</a></div>{% endif %}
+{% endblock %}

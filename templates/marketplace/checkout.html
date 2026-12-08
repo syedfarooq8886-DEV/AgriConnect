@@ -1,0 +1,19 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Checkout | AgriConnect{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">ALMOST THERE</p><h1>Checkout</h1><p class="muted">Add delivery details and review your order before secure payment.</p></section>
+<div class="layout-two checkout-layout">
+  <section class="card form-card checkout-form-card"><h2>Delivery details</h2>
+    <form method="post" class="stack-form">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+      <button class="button full-width" type="submit">Place order and pay ₹{{ total }}</button>
+    </form>
+    <p class="fine-print">Your crop quantity is reserved when the order is placed. Card numbers and UPI PINs are handled only by Razorpay and are never stored by AgriConnect.</p>
+  </section>
+  <aside class="card summary-card"><h2>Order summary</h2>
+    {% for item in items %}<div class="checkout-item"><div><strong>{{ item.crop.name }}</strong><small class="muted">{{ item.crop.farmer.get_full_name|default:item.crop.farmer.username }} · {{ item.quantity_kg }} kg × ₹{{ item.crop.price_per_kg }}/kg</small></div><strong>₹{{ item.subtotal }}</strong></div>{% endfor %}
+    <div class="summary-total"><span>Total payment</span><strong>₹{{ total }}</strong></div>
+  </aside>
+</div>
+{% endblock %}

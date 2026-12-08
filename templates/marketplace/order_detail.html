@@ -1,0 +1,11 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Order {{ order.number }} | AgriConnect{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">ORDER DETAILS</p><h1>Order {{ order.number }}</h1><span class="status status-{{ order.status }}">{{ order.get_status_display }}</span></section>
+<div class="layout-two">
+  <section class="card list-card"><h2>Items</h2>{% for item in order.items.all %}<div class="checkout-item"><div><strong>{{ item.crop_name }}</strong><small class="muted">Farmer: {{ item.farmer.get_full_name|default:item.farmer.username }} · {{ item.quantity_kg }} kg × ₹{{ item.price_per_kg }}/kg</small></div><strong>₹{{ item.subtotal }}</strong></div>{% endfor %}<div class="summary-total"><span>Order total</span><strong>₹{{ order.total_amount }}</strong></div></section>
+  <aside class="card summary-card"><h2>Delivery & payment</h2><p><strong>Deliver to</strong><br>{{ order.delivery_address|linebreaksbr }}</p><p><strong>Contact</strong><br>{{ order.contact_number }}</p><p><strong>Payment status</strong><br>{{ order.payment.get_status_display }}</p><p><strong>Transaction ID</strong><br>{% for txn in order.payment.transactions.all %}{{ txn.provider_transaction_id }}{% empty %}Not available yet{% endfor %}</p>
+    <div class="order-actions vertical-actions">{% if order.status == "pending_payment" and user.id == order.buyer_id %}<a class="button full-width" href="{% url 'payment_page' order.number %}">Complete payment</a>{% endif %}<a class="button button-light full-width" href="{% url 'invoice' order.number %}">Download invoice</a>{% if can_cancel %}<form method="post" action="{% url 'cancel_order' order.number %}">{% csrf_token %}<button class="button button-danger full-width" type="submit">Cancel order</button></form>{% endif %}</div>
+  </aside>
+</div>
+{% endblock %}
